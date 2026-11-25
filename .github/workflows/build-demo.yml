@@ -1,0 +1,20 @@
+name: Compilar ABCell Pro Demo
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pruebas y compilación demo
+        shell: pwsh
+        run: ./build_demo_windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ABCell-Pro-Demo-Windows
+          path: dist/ABCell Pro Demo.exe

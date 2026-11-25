@@ -1,0 +1,95 @@
+CATEGORIAS_EQUIPO: list[str] = [
+    "Celulares",
+    "Consolas",
+    "Tablets",
+    "Laptops",
+    "Smartwatches",
+    "Accesorios",
+    "Otros",
+]
+
+SUBCATEGORIAS_POR_CATEGORIA: dict[str, list[str]] = {
+    "Celulares": [
+        "Samsung",
+        "Apple (iPhone)",
+        "Xiaomi / Redmi",
+        "Motorola",
+        "OPPO",
+        "Vivo",
+        "Realme",
+        "Huawei",
+        "ZTE",
+        "Honor",
+        "Otra marca",
+    ],
+    "Consolas": [
+        "PlayStation 5",
+        "PlayStation 4",
+        "PlayStation 3",
+        "Xbox Series X|S",
+        "Xbox One",
+        "Xbox 360",
+        "Nintendo Switch",
+        "Nintendo Switch Lite",
+        "Nintendo Switch OLED",
+        "Otra consola",
+    ],
+    "Tablets": [
+        "Apple (iPad)",
+        "Samsung Galaxy Tab",
+        "Lenovo Tab",
+        "Xiaomi Pad",
+        "Huawei MatePad",
+        "Amazon Fire",
+        "Otra marca",
+    ],
+    "Laptops": [
+        "HP",
+        "Lenovo",
+        "Dell",
+        "ASUS",
+        "Acer",
+        "Apple (MacBook)",
+        "MSI",
+        "Huawei MateBook",
+        "Otra marca",
+    ],
+    "Smartwatches": [
+        "Apple Watch",
+        "Samsung Galaxy Watch",
+        "Xiaomi / Amazfit",
+        "Huawei Watch",
+        "Otra marca",
+    ],
+    "Accesorios": [
+        "Cargadores y cables",
+        "Audífonos / TWS",
+        "Bocinas / Powerbank",
+        "Fundas y micas",
+        "Controles",
+        "Otro accesorio",
+    ],
+    "Otros": [
+        "Bocina portátil",
+        "TV / Monitor",
+        "Cámara / Drone",
+        "Otro equipo",
+    ],
+}
+
+ESTATUS_ORDEN: list[str] = [
+    "Recibido",
+    "En diagnóstico",
+    "Esperando refacción",
+    "En reparación",
+    "Listo para entregar",
+    "Entregado",
+    "Cancelado",
+]
+
+METODOS_PAGO: list[str] = [
+    "Efectivo",
+    "Transferencia",
+    "Tarjeta",
+    "Depósito",
+]
