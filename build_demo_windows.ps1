@@ -52,17 +52,24 @@ foreach ($candidate in $candidates) {
     }
 }
 if (-not (Test-Path (Join-Path $platformTools "adb.exe"))) {
-    if ($SkipAdbDownload) { throw "No se encontró ADB. Instala platform-tools o permite la descarga." }
-    $zip = Join-Path $buildAssets "platform-tools.zip"
-    $expanded = Join-Path $buildAssets "download"
-    Invoke-WebRequest "https://dl.google.com/android/repository/platform-tools-latest-windows.zip" -OutFile $zip
-    Expand-Archive $zip -DestinationPath $expanded -Force
-    foreach ($file in @("adb.exe", "AdbWinApi.dll", "AdbWinUsbApi.dll")) {
-        Copy-Item (Join-Path $expanded "platform-tools\$file") $platformTools -Force
+    if ($SkipAdbDownload) {
+        Write-Warning "No se encontró ADB local. Las utilidades Android buscaran adb en el sistema."
+    } else {
+        try {
+            $zip = Join-Path $buildAssets "platform-tools.zip"
+            $expanded = Join-Path $buildAssets "download"
+            Invoke-WebRequest "https://dl.google.com/android/repository/platform-tools-latest-windows.zip" -OutFile $zip
+            Expand-Archive $zip -DestinationPath $expanded -Force
+            foreach ($file in @("adb.exe", "AdbWinApi.dll", "AdbWinUsbApi.dll")) {
+                Copy-Item (Join-Path $expanded "platform-tools\$file") $platformTools -Force
+            }
+        } catch {
+            Write-Warning "No se pudo descargar ADB. Las utilidades Android buscaran adb en el sistema: $($_.Exception.Message)"
+        }
     }
 }
-foreach ($file in @("adb.exe", "AdbWinApi.dll", "AdbWinUsbApi.dll")) {
-    if (-not (Test-Path (Join-Path $platformTools $file))) { throw "Falta el recurso ADB: $file" }
+if (-not (Test-Path (Join-Path $platformTools "adb.exe"))) {
+    Write-Warning "ADB no se empaquetara. La demo sigue funcionando; las utilidades Android usaran la adb del sistema si existe."
 }
 
 $icon = (Resolve-Path "ui\assets\abcell-pro.ico").Path
