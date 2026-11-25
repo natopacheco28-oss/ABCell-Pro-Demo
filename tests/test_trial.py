@@ -1,11 +1,11 @@
-"""Prueba de 7 días: reloj y almacenamiento aislados, nunca del perfil real."""
+"""Prueba de 7 días con HWID: reloj y almacenamiento aislados, nunca del perfil real."""
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from trial import Trial, TrialBlocked, FileRecord, DURATION, decode_record
+from trial import Trial, TrialBlocked, FileRecord, DURATION, decode_record, encode_record
 
 
 class MemoryRecord:
@@ -26,13 +26,21 @@ class FullTrialTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.now = 1800000000
         self.tick = 1000
+        self.hwid = "hwid-pc-ejemplo"
         self.record = FileRecord(self.root / "trial.json")
+        self.enroll = FileRecord(self.root / "enrollment.json")
         self.mirror = MemoryRecord()
+        self.enroll_mirror = MemoryRecord()
         self.trial = self.new_trial()
 
-    def new_trial(self, data_check=None):
-        return Trial(self.root, clock=lambda: self.now, monotonic=lambda: self.tick,
-                     records=[self.record, self.mirror], data_check=data_check)
+    def new_trial(self, hwid=None, data_check=None, enrollment_extra=None):
+        return Trial(
+            self.root, clock=lambda: self.now, monotonic=lambda: self.tick,
+            records=[self.record, self.mirror], hwid_fn=lambda: (hwid or self.hwid),
+            data_check=data_check,
+            enrollment_records=[self.enroll, self.enroll_mirror,
+                                *[FileRecord(p) for p in (enrollment_extra or [])]],
+        )
 
     def advance(self, seconds):
         self.now += seconds
@@ -43,6 +51,8 @@ class FullTrialTests(unittest.TestCase):
         first = self.trial.require_active()
         self.assertEqual(first.remaining_seconds, DURATION)
         self.assertEqual(first.days_left, 7)
+        # La inscripción de la PC se escribe al primer inicio.
+        self.assertTrue((self.root / "enrollment.json").exists())
         self.advance(3 * 86400)
         other = self.new_trial().require_active()
         self.assertEqual(other.started_at, first.started_at)
@@ -78,17 +88,38 @@ class FullTrialTests(unittest.TestCase):
         self.assertEqual(status.expires_at, first.expires_at)
         self.assertEqual(status.remaining_seconds, DURATION - 600)
 
-    def test_deleting_one_record_restores_without_restarting(self):
+    def test_hwid_mismatch_on_existing_trial_blocks(self):
+        self.trial.require_active()
+        # Intentar usar la misma prueba en otra PC.
+        with self.assertRaisesRegex(TrialBlocked, "otra PC"):
+            self.new_trial(hwid="hwid-otra-pc").require_active()
+
+    def test_deleting_trial_record_does_not_restart_because_enrollment_exists(self):
         first = self.trial.require_active()
         self.advance(86400)
         self.record.path.unlink()
-        status = self.new_trial().require_active()
-        self.assertEqual(status.started_at, first.started_at)
-        self.assertEqual(status.days_left, 6)
-        self.assertTrue(self.record.path.exists())
         self.mirror.raw = None
-        self.assertEqual(self.new_trial().require_active().started_at, first.started_at)
-        self.assertIsNotNone(self.mirror.raw)
+        with self.assertRaisesRegex(TrialBlocked, "ya se inició"):
+            self.new_trial().require_active()
+        # La inscripción sigue intacta.
+        self.assertEqual(json.loads(self.enroll.path.read_text())["record"]["hwid"], self.hwid)
+        self.assertEqual(json.loads(self.enroll.path.read_text())["record"]["started_at"], first.started_at)
+
+    def test_enrollment_from_other_pc_blocks_on_this_pc(self):
+        # Inscripción hecha en PC A; esta PC tiene otra HWID.
+        self.enroll.write(encode_record(
+            {"version": 2, "started_at": self.now - 86400, "enrolled_at": self.now - 86400,
+             "hwid": "hwid-pc-A"}
+        ))
+        with self.assertRaisesRegex(TrialBlocked, "otro equipo"):
+            self.new_trial().require_active()
+
+    def test_enrollment_extra_copy_written(self):
+        extra = self.root / "data" / ".abc_enroll.json"
+        self.new_trial(enrollment_extra=[extra]).require_active()
+        self.assertTrue(extra.exists())
+        record = json.loads(extra.read_text())["record"]
+        self.assertEqual(record["hwid"], self.hwid)
 
     def test_corrupt_or_edited_state_fails_closed(self):
         self.trial.require_active()

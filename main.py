@@ -77,7 +77,8 @@ def main():
     # Prueba de 7 días: se verifica antes de abrir la aplicación. Si venció
     # o el registro no es válido, no se ejecuta; se avisa y se sale.
     trial = Trial(
-        data_check=os.path.join(carpeta_datos, "abcell_taller.db")
+        data_check=os.path.join(carpeta_datos, "abcell_taller.db"),
+        enrollment_extra=[os.path.join(carpeta_datos, ".abc_enroll.json")],
     )
     try:
         trial.require_active()

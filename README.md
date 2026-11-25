@@ -14,16 +14,28 @@ de uso**, pero con una **prueba de 7 días naturales** por PC.
 - **Al vencer, el programa no se puede volver a ejecutar**: al abrirlo muestra
   un aviso y se cierra. Los datos guardados no se borran. Para usarlo después de
   los 7 días hay que entregar la **versión completa** al comprador.
-- El registro de la prueba vive **fuera del ZIP**, en el perfil de usuario:
-  - Windows: `%LOCALAPPDATA%\ABCellPro7Dias\trial.json`, con respaldo en
-    `HKEY_CURRENT_USER\Software\ABCell\ABCellPro7Dias` (valor `TrialState`).
-  - Linux (desarrollo): `~/.local/share/ABCellPro7Dias/trial.json`.
+- **Vinculada a la PC (HWID)**: al iniciar la prueba, el programa calcula la
+  **huella de hardware** de la PC (GUID de instalación de Windows, ID del CPU,
+  serial de la placa base y del disco) y la guarda en el registro. Si la demo se
+  traslada a **otra PC**, la huella no coincide y **no se puede usar**.
+- El registro de la prueba se guarda en **varios lugares** (archivo del perfil,
+  registro de Windows y copia en la carpeta de datos del programa). Borrar un
+  registro **no reinicia la prueba** si otra copia (la inscripción de la PC)
+  sigue viva, ni si la base de datos ya tiene datos.
+- **Protección del reloj**: se detecta retroceso del reloj (marca de nivel
+  máximo) y congelamiento mientras está abierto (ancla monotónica). Ajustes
+  pequeños de hasta 5 minutos se toleran; adelantar el reloj solo acelera el
+  vencimiento.
+- Ubicaciones del registro (fuera del ZIP, en el perfil de usuario):
+  - Windows: `%LOCALAPPDATA%\ABCellPro7Dias\trial.json` y
+    `enrollment.json`, con respaldo en
+    `HKEY_CURRENT_USER\Software\ABCell\ABCellPro7Dias`
+    (valores `TrialState` y `EnrollState`).
+  - Linux (desarrollo): `~/.local/share/ABCellPro7Dias/`.
 - Volver a descomprimir o mover el ejecutable **no reinicia la prueba** en el
-  mismo perfil. Borrar los registros, cambiar de perfil de usuario o modificar
-  el reloj pueden eludir un control local: es una disuasión básica, **no un DRM
-  inviolable**.
-- Si se detecta un atraso considerable del reloj, se pide corregir la fecha y
-  hora. Se toleran ajustes pequeños (5 minutos).
+  mismo perfil. Borrar todos los registros, cambiar de perfil de usuario,
+  reinstalar el sistema o modificar el hardware pueden eludir un control local:
+  es una disuasión robusta, **no un DRM inviolable**.
 
 ## Datos en blanco
 
@@ -92,7 +104,7 @@ perfil real ni la base de datos de la demo.
 | Archivo / carpeta | Responsabilidad |
 |---|---|
 | `main.py` | Arranque, carpeta de datos portable y verificación de la prueba de 7 días |
-| `trial.py` | Registro y control de la prueba de 7 días (reloj, integridad, bloqueo) |
+| `trial.py` | Registro y control de la prueba de 7 días (HWID, reloj, integridad, bloqueo) |
 | `config/` | Configuración del taller (por defecto en blanco) e identidad |
 | `core/`, `database/`, `services/` | Catálogo, base SQLite y lógica de negocio |
 | `integrations/` | Tickets, impresión, WhatsApp y utilidades ADB |
