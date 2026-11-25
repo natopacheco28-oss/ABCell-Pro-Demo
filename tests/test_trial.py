@@ -1,12 +1,11 @@
-"""Demo: todas las pruebas usan reloj y almacenamiento aislados del perfil real."""
+"""Prueba de 7 días: reloj y almacenamiento aislados, nunca del perfil real."""
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from offline_demo.trial import Trial, TrialBlocked, FileRecord, DURATION, decode_record
-from offline_demo.store import DemoStore, MAX_ORDERS
+from trial import Trial, TrialBlocked, FileRecord, DURATION, decode_record
 
 
 class MemoryRecord:
@@ -20,7 +19,7 @@ class MemoryRecord:
         self.raw = raw
 
 
-class DemoTrialTests(unittest.TestCase):
+class FullTrialTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -31,9 +30,9 @@ class DemoTrialTests(unittest.TestCase):
         self.mirror = MemoryRecord()
         self.trial = self.new_trial()
 
-    def new_trial(self):
+    def new_trial(self, data_check=None):
         return Trial(self.root, clock=lambda: self.now, monotonic=lambda: self.tick,
-                     records=[self.record, self.mirror])
+                     records=[self.record, self.mirror], data_check=data_check)
 
     def advance(self, seconds):
         self.now += seconds
@@ -100,9 +99,10 @@ class DemoTrialTests(unittest.TestCase):
             self.new_trial().require_active()
 
     def test_no_state_with_existing_data_does_not_start_new_trial(self):
-        (self.root / "orders.sqlite3").touch()
+        data_db = self.root / "abcell_taller.db"
+        data_db.touch()
         with self.assertRaisesRegex(TrialBlocked, "Falta el registro"):
-            self.trial.require_active()
+            self.new_trial(data_check=data_db).require_active()
 
     def test_storage_failure_fails_closed(self):
         with patch.object(self.record, "write", side_effect=PermissionError("no")):
@@ -113,56 +113,6 @@ class DemoTrialTests(unittest.TestCase):
         for raw in ('{}', 'null', '[]', '{"record":{},"integrity":"no"}'):
             with self.subTest(raw=raw), self.assertRaises(TrialBlocked):
                 decode_record(raw)
-
-    def make_store(self):
-        store = DemoStore(self.trial)
-        self.addCleanup(store.close)
-        return store
-
-    def add(self, store, **overrides):
-        data = dict(client="Cliente", phone="9611234567", brand="Samsung", model="A54",
-                    fault="Pantalla", total="100.25")
-        data.update(overrides)
-        return store.create_order(**data)
-
-    def test_order_limit_is_in_model_not_only_button(self):
-        store = self.make_store()
-        for i in range(MAX_ORDERS):
-            self.assertEqual(self.add(store), i + 1)
-        with self.assertRaisesRegex(ValueError, "20 órdenes"):
-            self.add(store)
-        self.assertEqual(store.count(), MAX_ORDERS)
-        self.assertEqual(store.list_orders()[0]["total_cents"], 10025)
-        for forbidden in ("print_ticket", "export", "edit_order", "delete_order", "payment", "inventory", "adb"):
-            self.assertFalse(hasattr(store, forbidden))
-
-    def test_expiry_blocks_model_without_deleting_orders(self):
-        store = self.make_store()
-        self.add(store)
-        self.advance(DURATION)
-        for operation in (store.list_orders, lambda: self.add(store), store.workshop,
-                          lambda: store.save_workshop("Nombre", "", "")):
-            with self.assertRaises(TrialBlocked):
-                operation()
-        self.assertEqual(store.connection.execute("SELECT COUNT(*) FROM orders").fetchone()[0], 1)
-
-    def test_fields_and_amounts_validated(self):
-        store = self.make_store()
-        for data in ({"client": " "}, {"total": "NaN"}, {"total": "Infinity"},
-                     {"total": -1}, {"total": "invalid"}, {"fault": "x" * 2001}):
-            with self.subTest(data=data), self.assertRaises(ValueError):
-                self.add(store, **data)
-        self.assertEqual(store.count(), 0)
-
-    def test_settings_and_search_persist(self):
-        store = self.make_store()
-        store.save_workshop("Taller Norte", "961", "Calle Uno")
-        self.assertEqual(store.workshop()["name"], "Taller Norte")
-        self.add(store, client="Ana")
-        self.add(store, client="Luis")
-        self.assertEqual(len(store.list_orders("Ana")), 1)
-        self.assertEqual(len(store.list_orders("A54")), 2)
-        self.assertEqual(len(store.list_orders("missing")), 0)
 
 
 if __name__ == "__main__":

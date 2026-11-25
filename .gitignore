@@ -1,9 +1,20 @@
-.venv/
+# Python
 __pycache__/
 *.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Assets generados / locales
+data/
+*.log
+
+# Auditorías y compilación (no versionar binarios ni datos de prueba)
+artifacts/
 build/
 dist/
 *.spec
-*.log
+.cache/
+
+# Registro local de la prueba (en el perfil, no en el repo)
 trial.json
-*.sqlite3

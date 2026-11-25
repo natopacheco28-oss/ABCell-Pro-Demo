@@ -13,7 +13,7 @@ jobs:
           python-version: '3.12'
       - name: Pruebas y compilación demo
         shell: pwsh
-        run: ./build_windows.ps1
+        run: ./build_demo_windows.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: ABCell-Pro-Demo-Windows

@@ -1,100 +1,108 @@
-# ABCell Pro Demo — prueba sin internet
+# ABCell Pro Demo — prueba completa de 7 días
 
-Edición independiente y reducida, con la identidad oscura/lima y el icono de ABCell Pro. No es el programa completo con botones ocultos. No requiere cuenta, servidor, dominio, suscripción ni conexión a internet para utilizarla.
+Demo del sistema de gestión de taller **ABCell Pro**: **todas las funciones de la
+aplicación** (órdenes, pagos, inventario, catálogo, ubicaciones, reportes,
+tickets, impresión, WhatsApp, utilidades Android y modo maestro), **sin límites
+de uso**, pero con una **prueba de 7 días naturales** por PC.
 
-## Uso para el negocio que recibe la demo
+## Cómo funciona la prueba
 
-Descomprime **ABCell-Pro-Demo-Windows.zip** en una carpeta y abre **ABCell Pro Demo.exe**. No requiere instalar Python. No distribuyas el ZIP de código fuente como si fuera el ejecutable.
+- La prueba **comienza la primera vez que abres el programa** en el perfil de
+  usuario de esa PC. Descargar, copiar o descomprimir el ZIP no inicia el plazo.
+- Dura **7 días naturales (168 horas)** y transcurre aunque el programa esté
+  cerrado. Mientras está abierto se revisa cada 30 segundos.
+- **Al vencer, el programa no se puede volver a ejecutar**: al abrirlo muestra
+  un aviso y se cierra. Los datos guardados no se borran. Para usarlo después de
+  los 7 días hay que entregar la **versión completa** al comprador.
+- El registro de la prueba vive **fuera del ZIP**, en el perfil de usuario:
+  - Windows: `%LOCALAPPDATA%\ABCellPro7Dias\trial.json`, con respaldo en
+    `HKEY_CURRENT_USER\Software\ABCell\ABCellPro7Dias` (valor `TrialState`).
+  - Linux (desarrollo): `~/.local/share/ABCellPro7Dias/trial.json`.
+- Volver a descomprimir o mover el ejecutable **no reinicia la prueba** en el
+  mismo perfil. Borrar los registros, cambiar de perfil de usuario o modificar
+  el reloj pueden eludir un control local: es una disuasión básica, **no un DRM
+  inviolable**.
+- Si se detecta un atraso considerable del reloj, se pide corregir la fecha y
+  hora. Se toleran ajustes pequeños (5 minutos).
 
-- La primera apertura inicia **168 horas (7 días naturales)** según el reloj de esa PC. Descargar, copiar o descomprimir el ZIP no inicia el plazo. El tiempo sigue transcurriendo con el programa cerrado.
-- Incluye alta y consulta de **hasta 20 órdenes**, búsqueda, importes y configuración básica del taller.
-- **No incluye** impresión, tickets digitales, exportación, edición/borrado de órdenes, abonos, inventario, catálogo, caja/reportes, utilidades ADB ni modo maestro. Estos módulos de la versión completa no se empaquetan en esta edición. No hay botón o clave para desbloquearlos.
-- Vencimiento o atraso importante del reloj: se bloquea el acceso y se conserva la base local; no se eliminan datos. La revisión se hace al abrir, en cada operación y cada 30 segundos mientras está abierta. Se toleran ajustes pequeños del reloj (5 minutos).
-- El plazo corresponde al **perfil de usuario del sistema**, no garantiza un plazo por PC física. Descomprimir otra vez o mover el ejecutable no lo reinicia en el mismo perfil. Otro usuario, una reinstalación o borrar/manipular todos los registros locales puede eludirlo. La firma de integridad solo detecta cambios casuales: NO es un DRM inviolable. No se promete detectar cualquier alteración del reloj ni de la máquina.
-- Utiliza datos ficticios para evaluar. No tiene exportación ni migración automática a la versión completa. No asumas que la base demo es compatible con la base de producción.
+## Datos en blanco
 
-## Ubicación de la prueba y datos (sin ocultamientos)
+La demo **no incluye ningún dato del taller del autor** (nombre, teléfono,
+dirección, logo). Al primer uso todo viene en blanco y el que pruebe la demo
+ingresa sus datos desde **Configuración de taller**. La base de datos se crea
+vacía (sin órdenes, sin inventario del taller); el catálogo base de servicios y
+ubicaciones es genérico de la aplicación, no datos de un negocio real.
 
-Windows: `%LOCALAPPDATA%\ABCellProDemo\`:
+## Ejecutar desde el código
 
-- `trial.json`: primera apertura y última fecha observada, con comprobación de integridad.
-- `orders.sqlite3`: órdenes y datos del taller de la demo; nunca se abre la BD de ABCell Pro completo.
-- `running.lock`: bloqueo de instancia por perfil.
+Recomendado: Python 3.12.
 
-Respaldo del registro de prueba en Windows: `HKEY_CURRENT_USER\Software\ABCell\ABCellProDemo`, valor `TrialState`. Si se borra una sola copia se repone con la restante, sin reiniciar el plazo. Si hay datos de demo pero faltan ambos registros, se bloquea en lugar de empezar de nuevo.
-
-Linux para desarrollo: `$XDG_DATA_HOME/ABCellProDemo` o `~/.local/share/ABCellProDemo`. Solo tiene el registro de archivo; no usa registro de Windows.
-
-La demo no se registra como servicio ni arranca con Windows; no necesita administrador. No contacta servidores ni envía datos. Los metadatos de autor no constituyen una firma digital Authenticode ni evitan SmartScreen.
-
-## Código y compilación
-
-Recomendado Python 3.12. En el ZIP de código independiente:
+**Windows:**
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python main.py
-.\build_windows.ps1
 ```
 
-Resultado: `dist/ABCell Pro Demo.exe`. La compilación Windows se realiza en Windows. La distribución NO debe incluir el código fuente, registros de pruebas, licencias iniciadas ni datos de otro taller.
+**Linux (desarrollo):**
 
-En el repositorio de desarrollo original también se puede ejecutar `python -m offline_demo.main`; no modifica el arranque de `main.py` de la versión completa.
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python main.py
+```
 
-Pruebas: `python -m unittest discover -s tests -p 'test_demo_*.py' -v`. Los tests usan directorios y registros en memoria temporales, nunca inician la prueba del perfil real. Las pruebas gráficas requieren las bibliotecas Qt del sistema; en Linux se usa la plataforma offscreen.
+En Linux, Qt requiere las bibliotecas gráficas del sistema (p. ej. en Debian/Ubuntu:
+`sudo apt-get install libgl1 libegl1 libxkbcommon0 libdbus-1-3`). Para pruebas sin
+pantalla: `QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v`.
 
-## Repositorio privado separado
+## Compilar el ejecutable Windows
 
-El paquete de código independiente contiene solo los módulos reducidos, estilos/controles compartidos, recursos y workflow de compilación demo. Puede subirse a **ABCell-Pro-Demo** privado cuando el propietario cree el repositorio y habilite el acceso. La conexión disponible al preparar esta edición no permitía crear ese repositorio; no se afirma que ya esté publicado allí.
+**El `.exe` Windows se compila en Windows** (no es compilación cruzada). Desde
+PowerShell en la carpeta del código:
 
-## Evidencia de esta entrega
+```powershell
+.\build_demo_windows.ps1
+```
 
-Código funcional `cc40558`. [Compilación demo Windows](https://github.com/natopacheco28-oss/ABCell-Pro/actions/runs/45713648604): 2 pruebas de aislamiento del paquete y 16 pruebas del código independiente (reloj, vencimiento, integridad, almacenamiento, límite de órdenes y GUI) aprobadas. PyInstaller generó `ABCell Pro Demo.exe`; no se ha realizado una prueba interactiva del ejecutable empaquetado.
+Crea el entorno, corre las pruebas, descarga ADB platform-tools si no lo hay y
+empaca con PyInstaller. Resultado: `dist\ABCell Pro Demo.exe`. Usa
+`.\build_demo_windows.ps1 -SkipAdbDownload` si tienes ADB instalado localmente.
 
-[Regresión del repositorio completo](https://github.com/natopacheco28-oss/ABCell-Pro/actions/runs/45713648626): 46 pruebas aprobadas en Linux/Qt offscreen al 100 %, 150 % y 200 %, además de la auditoría de 168 combinaciones botón/sección de la aplicación completa sin incidencias. Estas verificaciones no certifican toda posible fuente, equipo o manipulación del reloj.
+También puedes compilar desde **GitHub Actions**: el workflow **Compilar ABCell
+Pro Demo** (`workflow_dispatch`, se ejecuta manualmente) compila en un runner
+Windows y publica el artefacto **ABCell-Pro-Demo-Windows**.
 
-La demo recorre cuatro páginas a 900×600, 1358×690 y 1920×1080. Comprueba dimensiones de botones frente a glifos/iconos y contención en su padre. Alta, búsqueda y guardado de configuración tienen pruebas de funcionamiento; las entradas de módulos no incluidos permanecen deshabilitadas y no tienen implementación detrás. Las capturas de Windows se han inspeccionado para la vista de órdenes.
+Al entregar la prueba a un negocio, usa el `.exe`, no el ZIP de código fuente.
 
-### Lista de botones de la demo
+## Pruebas
 
+```bash
+python -m compileall -q config core database integrations services ui tests main.py trial.py
+python -m unittest discover -s tests -v
+```
 
-Geometría, no validación de hardware. Páginas: 0 órdenes, 1 nueva, 2 configuración, 3 límites.
+Las pruebas de la prueba de 7 días (vencimiento, integridad, reloj, almacenamiento
+y fail-closed) usan directorios y registros en memoria temporal, nunca tocan el
+perfil real ni la base de datos de la demo.
 
-| Página | Botón | Mínimo ancho × alto | Resultado |
-|---|---|---|---|
-| 0 | Catálogo y Ubicaciones | 164 × 32 | Sin recorte geométrico |
-| 0 | Configuración de taller | 184 × 32 | Sin recorte geométrico |
-| 0 | Estadísticas y Caja | 133 × 32 | Sin recorte geométrico |
-| 0 | Inventario | 86 × 32 | Sin recorte geométrico |
-| 0 | Nueva orden | 125 × 32 | Sin recorte geométrico |
-| 0 | Sobre la demo | 134 × 32 | Sin recorte geométrico |
-| 0 | Utilidades Android | 136 × 32 | Sin recorte geométrico |
-| 0 | Órdenes de trabajo | 163 × 32 | Sin recorte geométrico |
-| 1 | Catálogo y Ubicaciones | 164 × 32 | Sin recorte geométrico |
-| 1 | Configuración de taller | 184 × 32 | Sin recorte geométrico |
-| 1 | Estadísticas y Caja | 133 × 32 | Sin recorte geométrico |
-| 1 | Guardar orden | 135 × 32 | Sin recorte geométrico |
-| 1 | Inventario | 86 × 32 | Sin recorte geométrico |
-| 1 | Limpiar | 68 × 32 | Sin recorte geométrico |
-| 1 | Nueva orden | 125 × 32 | Sin recorte geométrico |
-| 1 | Sobre la demo | 134 × 32 | Sin recorte geométrico |
-| 1 | Utilidades Android | 136 × 32 | Sin recorte geométrico |
-| 1 | Órdenes de trabajo | 163 × 32 | Sin recorte geométrico |
-| 2 | Catálogo y Ubicaciones | 164 × 32 | Sin recorte geométrico |
-| 2 | Configuración de taller | 184 × 32 | Sin recorte geométrico |
-| 2 | Estadísticas y Caja | 133 × 32 | Sin recorte geométrico |
-| 2 | Guardar Configuración | 184 × 32 | Sin recorte geométrico |
-| 2 | Inventario | 86 × 32 | Sin recorte geométrico |
-| 2 | Nueva orden | 125 × 32 | Sin recorte geométrico |
-| 2 | Sobre la demo | 134 × 32 | Sin recorte geométrico |
-| 2 | Utilidades Android | 136 × 32 | Sin recorte geométrico |
-| 2 | Órdenes de trabajo | 163 × 32 | Sin recorte geométrico |
-| 3 | Catálogo y Ubicaciones | 164 × 32 | Sin recorte geométrico |
-| 3 | Configuración de taller | 184 × 32 | Sin recorte geométrico |
-| 3 | Estadísticas y Caja | 133 × 32 | Sin recorte geométrico |
-| 3 | Inventario | 86 × 32 | Sin recorte geométrico |
-| 3 | Nueva orden | 125 × 32 | Sin recorte geométrico |
-| 3 | Sobre la demo | 134 × 32 | Sin recorte geométrico |
-| 3 | Utilidades Android | 136 × 32 | Sin recorte geométrico |
-| 3 | Órdenes de trabajo | 163 × 32 | Sin recorte geométrico |
+## Estructura
+
+| Archivo / carpeta | Responsabilidad |
+|---|---|
+| `main.py` | Arranque, carpeta de datos portable y verificación de la prueba de 7 días |
+| `trial.py` | Registro y control de la prueba de 7 días (reloj, integridad, bloqueo) |
+| `config/` | Configuración del taller (por defecto en blanco) e identidad |
+| `core/`, `database/`, `services/` | Catálogo, base SQLite y lógica de negocio |
+| `integrations/` | Tickets, impresión, WhatsApp y utilidades ADB |
+| `ui/` | Ventanas, estilos y controles |
+| `tests/` | Pruebas de la prueba de 7 días y de negocio |
+| `build_demo_windows.ps1` | Compilación del `.exe` del demo en Windows |
+
+## Avisos
+
+La firma de autor visible es **ABCell Profecional**. Es un crédito de autoría,
+**no una firma digital Authenticode**: no elimina los avisos de SmartScreen ni
+acredita un editor verificado. Este proyecto no incluye certificado ni afirma
+que sus ejecutables estén firmados digitalmente.

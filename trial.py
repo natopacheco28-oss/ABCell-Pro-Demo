@@ -1,7 +1,11 @@
-"""Prueba local de siete días. Disuasión básica, no DRM inviolable.
+"""Prueba local de siete días para la demo completa de ABCell Pro.
 
-El reloj y el almacenamiento pertenecen al usuario: borrar ambos registros,
-reinstalar el sistema o modificar el código puede eludir este control.
+La prueba se inicia la primera vez que se abre el programa en el perfil de
+usuario de esa PC y dura 7 días naturales (168 horas). Al vencer, el programa
+no se puede volver a ejecutar. Es una disuasión básica, no un DRM inviolable:
+el reloj y el almacenamiento pertenecen al usuario, así que borrar los
+registros, cambiar de perfil de usuario o reinstalar el sistema puede eludir
+este control.
 """
 from __future__ import annotations
 
@@ -18,17 +22,22 @@ from dataclasses import dataclass
 
 DURATION = 7 * 24 * 60 * 60
 CLOCK_TOLERANCE = 300
-REGISTRY_KEY = r"Software\ABCell\ABCellProDemo"
+REGISTRY_KEY = r"Software\ABCell\ABCellPro7Dias"
 # Solo detecta ediciones casuales; esta clave NO es un secreto de seguridad.
-_INTEGRITY_KEY = b"ABCell-Pro-Demo-local-record-v1"
+_INTEGRITY_KEY = b"ABCell-Pro-Full-Trial-record-v1"
 
 
 def profile_directory() -> Path:
+    """Ubicación del registro de la prueba, fuera de la carpeta del programa.
+
+    Así, volver a descomprimir el ZIP o mover el ejecutable no reinicia la
+    prueba en el mismo perfil de usuario.
+    """
     if sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
     else:
         base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    return base / "ABCellProDemo"
+    return base / "ABCellPro7Dias"
 
 
 class TrialBlocked(RuntimeError):
@@ -69,7 +78,10 @@ def decode_record(raw: str) -> dict:
             raise ValueError("Fechas incoherentes")
         return record
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
-        raise TrialBlocked("El registro de la prueba es inválido. Contacta al proveedor; tus órdenes no se han borrado.") from exc
+        raise TrialBlocked(
+            "El registro de la prueba es inválido. Contacta al proveedor; "
+            "tus datos no se han borrado."
+        ) from exc
 
 
 class FileRecord:
@@ -98,6 +110,7 @@ class FileRecord:
 
 class WindowsRecord:
     """Respaldo transparente por usuario; no necesita permisos de administrador."""
+
     def read(self):
         import winreg
         try:
@@ -115,10 +128,11 @@ class WindowsRecord:
 
 class Trial:
     def __init__(self, directory: Path | None = None, *, clock=time.time,
-                 monotonic=time.monotonic, records=None):
+                 monotonic=time.monotonic, records=None, data_check: str | os.PathLike | None = None):
         self.directory = Path(directory) if directory is not None else profile_directory()
         self.clock = clock
         self.monotonic = monotonic
+        self.data_check = str(data_check) if data_check else None
         self.records = records if records is not None else [FileRecord(self.directory / "trial.json")]
         if records is None and sys.platform == "win32":
             self.records.append(WindowsRecord())
@@ -129,7 +143,10 @@ class Trial:
         try:
             return self._check()
         except (OSError, UnicodeError) as exc:
-            raise TrialBlocked("No se pudo leer o guardar el registro de la prueba. Revisa los permisos de tu perfil; no se borraron datos.") from exc
+            raise TrialBlocked(
+                "No se pudo leer o guardar el registro de la prueba. "
+                "Revisa los permisos de tu perfil; no se borraron datos."
+            ) from exc
 
     def _check(self):
         now = int(self.clock())
@@ -145,19 +162,28 @@ class Trial:
             high_water = max(record["last_seen"] for record in loaded)
         else:
             # Perder el registro no debe reiniciar una demo con datos existentes.
-            if (self.directory / "orders.sqlite3").exists():
-                raise TrialBlocked("Falta el registro de una prueba ya iniciada. Tus órdenes siguen guardadas.")
+            if self.data_check and os.path.exists(self.data_check):
+                raise TrialBlocked(
+                    "Falta el registro de una prueba ya iniciada. "
+                    "Tus datos siguen guardados."
+                )
             started = high_water = now
         if self._anchor_wall is not None:
             high_water = max(high_water, int(self._anchor_wall + self.monotonic() - self._anchor_tick))
         if now + CLOCK_TOLERANCE < high_water:
-            raise TrialBlocked("Se detectó un atraso del reloj. Corrige la fecha y hora de la PC para continuar la prueba.")
+            raise TrialBlocked(
+                "Se detectó un atraso del reloj. Corrige la fecha y hora de la PC "
+                "para continuar la prueba."
+            )
         effective = max(now, high_water)
         raw = encode_record({"version": 1, "started_at": started, "last_seen": effective})
         for storage in self.records:
             storage.write(raw)
         if effective >= started + DURATION:
-            raise TrialBlocked("Los 7 días de prueba han terminado. Solicita ABCell Pro completo. Tus órdenes no se han borrado.")
+            raise TrialBlocked(
+                "Los 7 días de prueba han terminado. Solicita ABCell Pro completo. "
+                "Tus datos no se han borrado."
+            )
         if self._anchor_wall is None:
             self._anchor_wall = effective
             self._anchor_tick = self.monotonic()
