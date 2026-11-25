@@ -13,8 +13,15 @@ jobs:
           python-version: '3.12'
       - name: Pruebas y compilación demo
         shell: pwsh
-        run: ./build_demo_windows.ps1
+        run: ./build_demo_windows.ps1 2>&1 | Tee-Object -FilePath build-log.txt
+      - name: Subir log de compilación
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build-log.txt
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: ABCell-Pro-Demo-Windows
           path: dist/ABCell Pro Demo.exe
