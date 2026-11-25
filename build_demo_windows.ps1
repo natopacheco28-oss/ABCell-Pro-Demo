@@ -1,7 +1,8 @@
 param([switch]$SkipAdbDownload)
 
 $ErrorActionPreference = "Stop"
-Set-Location (Split-Path $PSScriptRoot -Parent)
+# El script vive en la raíz del repositorio.
+Set-Location $PSScriptRoot
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
     throw "El ejecutable Windows debe compilarse en Windows."
 }
