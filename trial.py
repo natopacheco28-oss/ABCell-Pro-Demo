@@ -65,9 +65,14 @@ $ids += (Get-CimInstance Win32_DiskDrive -ErrorAction SilentlyContinue | Select-
 foreach ($i in $ids) { if ($i) { $i.Trim() } }
 """
     try:
+        # CREATE_NO_WINDOW: evita que aparezca una ventana de consola (CMD)
+        # al ejecutar PowerShell para leer los identificadores del hardware.
+        kwargs = {}
+        if sys.platform == "win32":
+            kwargs["creationflags"] = 0x08000000  # CREATE_NO_WINDOW
         result = subprocess.run(
             ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
-            capture_output=True, text=True, timeout=30,
+            capture_output=True, text=True, timeout=30, **kwargs,
         )
         for line in result.stdout.splitlines():
             line = line.strip()
