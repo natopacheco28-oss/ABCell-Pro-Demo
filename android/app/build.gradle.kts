@@ -40,6 +40,12 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "7.0-demo"
+
+        // Python es un componente nativo: Chaquopy exige indicar qué ABIs
+        // incluir. Con esto cubrimos dispositivos actuales y emuladores.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
     }
 
     buildTypes {
@@ -75,15 +81,14 @@ android {
     }
 }
 
-python {
+chaquopy {
     defaultConfig {
-        pythonVersion = "3.11"
-        // Python local del equipo de desarrollo (3.11). Sin paquetes de pip:
-        // el núcleo solo usa stdlib.
-        buildPython(
-            providers.gradleProperty("chaquoBuildPython")
-                .getOrElse("python3.11"),
-        )
+        version = "3.11"
+        // Sin paquetes de pip: el núcleo solo usa stdlib.
+        // Si no se define buildPython, Chaquopy lo detecta del sistema
+        // (en Windows intenta: py -3.11, py -3, python). Para forzar una
+        // ruta concreta: ./gradlew assembleDebug -PchaquoBuildPython="C:/ruta/python.exe"
+        providers.gradleProperty("chaquoBuildPython").orNull?.let { buildPython(it) }
     }
 }
 
