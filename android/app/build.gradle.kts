@@ -14,16 +14,19 @@ val repoRoot = rootProject.projectDir.parent
 val pythonAssetsDir = layout.buildDirectory.dir("generated/python-assets/python")
 
 tasks.register<Copy>("copyPythonAssets") {
-    // Módulos del núcleo de negocio (Python puro, sin dependencias de Qt).
-    from("$repoRoot/config")
-    from("$repoRoot/core")
-    from("$repoRoot/database")
-    from("$repoRoot/services")
-    from("$repoRoot/integrations") {
-        include("whatsapp_center.py", "__init__.py")
-        into("integrations")
+    // Se copia desde la raíz del repo con `include` para PRESERVAR la
+    // estructura de paquetes (config/, core/, database/, ...). Si se usara
+    // `from(carpeta)` por cada módulo, Gradle aplanaría los contenidos y
+    // colidirían los __init__.py de cada paquete en la misma ruta.
+    from(repoRoot) {
+        include("config/**")
+        include("core/**")
+        include("database/**")
+        include("services/**")
+        include("integrations/whatsapp_center.py")
+        include("integrations/__init__.py")
     }
-    // Facade y trial de Android.
+    // Facade y trial de Android (módulos de nivel superior).
     from("$projectDir/../python_src")
 
     into(pythonAssetsDir)
