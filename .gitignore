@@ -18,3 +18,12 @@ dist/
 
 # Registro local de la prueba (en el perfil, no en el repo)
 trial.json
+
+# Android / Gradle
+.gradle/
+android/.gradle/
+android/local.properties
+android/.idea/
+android/captures/
+android/*.iml
+*.iml
