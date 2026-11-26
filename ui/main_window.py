@@ -901,6 +901,13 @@ class MainWindow(QMainWindow):
             stage_bar.addWidget(b)
             self.stage_buttons.append(b)
         stage_bar.addStretch()
+        # Botón principal verde "Nueva orden" en la parte superior, como en
+        # la referencia visual de la interfaz.
+        self.btn_nueva_orden_top = self._boton(
+            "Nueva orden", "nueva-orden", jerarquia="principal", object_name="PrimaryBtn"
+        )
+        self.btn_nueva_orden_top.clicked.connect(lambda checked=False: self.ir_a_seccion(1))
+        stage_bar.addWidget(self.btn_nueva_orden_top)
         lay.addLayout(stage_bar)
 
         filtr_card = QFrame()
@@ -958,11 +965,11 @@ class MainWindow(QMainWindow):
         tc_lay.addLayout(t_head)
         tc_lay.addWidget(ayuda_tbl)
 
-        self.tbl_ordenes = ReadableTable(0, 8)
+        self.tbl_ordenes = ReadableTable(0, 7)
         self.tbl_ordenes.setHorizontalHeaderLabels(
-            ["N°", "ESTADO", "EQUIPO / MODELO", "CLIENTE", "UBICACIÓN", "FALLA", "PRECIO", "SALDO"]
+            ["Folio", "Fecha", "Cliente", "Equipo / Modelo", "Falla", "Precio", "Estado"]
         )
-        _configurar_tabla(self.tbl_ordenes, stretch_col=5)
+        _configurar_tabla(self.tbl_ordenes, stretch_col=4)
         self.tbl_ordenes.itemSelectionChanged.connect(self._cargar_orden_seleccionada)
         self.tbl_ordenes.itemDoubleClicked.connect(self._editar_orden_sel)
         tc_lay.addWidget(self.tbl_ordenes, 1)
@@ -1397,13 +1404,12 @@ class MainWindow(QMainWindow):
             equipo_txt = f"{o.get('marca', '')} {o.get('modelo', '')}".strip()
             vals = [
                 f"#{int(o['folio']):04d}",
-                o.get("estatus", ""),
-                equipo_txt,
+                o.get("fecha_ingreso", ""),
                 o.get("cliente_nombre", ""),
-                o.get("ubicacion", ""),
+                equipo_txt,
                 o.get("falla", ""),
                 f"{simbolo}{float(o.get('costo_total') or 0.0):,.2f}",
-                f"{simbolo}{float(o.get('saldo') or 0.0):,.2f}",
+                o.get("estatus", ""),
             ]
             for c_idx, val in enumerate(vals):
                 self.tbl_ordenes.setItem(idx, c_idx, QTableWidgetItem(val))
