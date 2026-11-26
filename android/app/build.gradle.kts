@@ -10,7 +10,11 @@ plugins {
 // core/, database/, services/, integrations/whatsapp_center.py). Se copia
 // tal cual a assets/python para Chaquopy: una sola fuente de verdad.
 // ---------------------------------------------------------------------------
-val repoRoot = rootProject.projectDir.parent
+// Se calcula desde la propia ubicación del módulo (android/app -> ../.. =
+// raíz del repo) y NO desde rootProject: con configuración paralela de
+// Gradle, un subproyecto no puede acceder al estado del proyecto raíz
+// desde su hilo de configuración ("state lock").
+val repoRoot = project.projectDir.parent.parent
 val pythonAssetsDir = layout.buildDirectory.dir("generated/python-assets/python")
 
 tasks.register<Copy>("copyPythonAssets") {
