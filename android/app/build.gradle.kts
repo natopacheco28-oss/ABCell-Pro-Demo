@@ -19,7 +19,8 @@ tasks.register<Copy>("copyPythonAssets") {
     from("$repoRoot/core")
     from("$repoRoot/database")
     from("$repoRoot/services")
-    from("$repoRoot/integrations/whatsapp_center.py", "$repoRoot/integrations/__init__.py") {
+    from("$repoRoot/integrations") {
+        include("whatsapp_center.py", "__init__.py")
         into("integrations")
     }
     // Facade y trial de Android.
