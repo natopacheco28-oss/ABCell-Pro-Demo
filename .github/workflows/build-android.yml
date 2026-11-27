@@ -102,7 +102,11 @@ jobs:
           {
             echo "## Error del build (run ${{ github.run_id }})"
             echo
-            tail -n 80 /tmp/build.log
+            echo "### Mensajes de compilación Kotlin (e:)"
+            grep -E "^e: " /tmp/build.log | head -40
+            echo
+            echo "### Sección FAILURE del log"
+            sed -n '/FAILURE:/,$p' /tmp/build.log | head -60
           } > /tmp/error-report.md
           cat /tmp/error-report.md
 
