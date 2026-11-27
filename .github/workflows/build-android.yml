@@ -24,26 +24,51 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Generar wrapper Gradle 8.9
-        uses: gradle/actions/wrapper@v1
-        with:
-          gradle-version: 8.9
-
-      - name: Mover el wrapper al proyecto Android
+      - name: Obtener Gradle 8.9
+        shell: bash
         run: |
-          mkdir -p android/gradle/wrapper
-          cp gradlew gradlew.bat android/
-          chmod +x android/gradlew
-          cp -r gradle/wrapper android/gradle/
+          python3 - <<'EOF'
+          import io, urllib.request, zipfile
+
+          urls = [
+            "https://services.gradle.org/distributions/gradle-8.9-bin.zip",
+            "https://downloads.gradle-dn.com/distributions/gradle-8.9-bin.zip",
+          ]
+
+          last_err = None
+          for url in urls:
+            try:
+              print(f"Descargando Gradle 8.9 desde {url} ...", flush=True)
+              data = urllib.request.urlopen(url, timeout=900).read()
+              print(f"Descargado: {len(data)} bytes", flush=True)
+              with zipfile.ZipFile(io.BytesIO(data)) as z:
+                z.extractall("/opt")
+              print("Extraido a /opt", flush=True)
+              last_err = None
+              break
+            except Exception as e:
+              print(f"Fallo con {url}: {e}", flush=True)
+              last_err = e
+
+          if last_err is not None:
+            raise last_err
+          EOF
+          ls /opt/gradle-8.9/bin/gradle
 
       - name: Compilar APK debug
         shell: bash
         run: |
           cd android
-          set -o pipefail
+          export PATH="/opt/gradle-8.9/bin:$PATH"
+
+          gradle wrapper --no-daemon 2>&1 | tee /tmp/build.log
+
+          set +e
           ./gradlew assembleDebug --no-daemon --stacktrace \
-            -PchaquoBuildPython="$(command -v python3.11 || command -v python)" 2>&1 | tee /tmp/build.log
+            -PchaquoBuildPython="$(command -v python3.11 || command -v python)" 2>&1 | tee -a /tmp/build.log
           status=${PIPESTATUS[0]}
+          set -e
+
           {
             echo "## Resultado del build"
             tail -n 80 /tmp/build.log
