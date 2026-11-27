@@ -54,7 +54,9 @@ jobs:
           if last_err is not None:
             raise last_err
           EOF
-          ls /opt/gradle-8.9/bin/gradle
+          # zipfile no preserva el bit de ejecución: hay que ponerlo.
+          chmod +x /opt/gradle-8.9/bin/gradle
+          ls -la /opt/gradle-8.9/bin/gradle
 
       - name: Compilar APK debug
         shell: bash
