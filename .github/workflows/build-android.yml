@@ -89,6 +89,29 @@ jobs:
       - name: Verificar APK
         run: ls -la android/app/build/outputs/apk/debug/
 
+      - name: Verificar que el Python llegó al APK
+        shell: bash
+        run: |
+          python3 - <<'EOF'
+          import sys, zipfile
+
+          apk = "android/app/build/outputs/apk/debug/app-debug.apk"
+          names = zipfile.ZipFile(apk).namelist()
+          py_files = sorted(n for n in names if n.startswith("assets/python/"))
+
+          print(f"Archivos assets/python en el APK: {len(py_files)}")
+          for n in py_files[:25]:
+              print("  " + n)
+
+          required = ["assets/python/abcell_core.py", "assets/python/trial_android.py"]
+          missing = [m for m in required if m not in names]
+          if missing:
+              print("ERROR: en el APK faltan: " + ", ".join(missing))
+              print("Chaquopy no encontraría los módulos Python a runtime.")
+              sys.exit(1)
+          print("OK: abcell_core y trial_android presentes en assets/python/")
+          EOF
+
       - name: Subir APK
         if: success()
         uses: actions/upload-artifact@v4

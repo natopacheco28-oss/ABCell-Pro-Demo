@@ -82,7 +82,11 @@ android {
     }
 
     // Las assets de Python se generan en build/ y se incluyen en el APK.
-    sourceSets["main"].assets.srcDir(pythonAssetsDir)
+    // Se registra la carpeta PADRE: AGP mete el contenido de un srcDir en
+    // la raíz de assets/, así el subdirectorio `python/` del copiado queda
+    // exactamente en assets/python/ — la ruta donde Chaquopy busca los
+    // módulos Python a runtime.
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/python-assets"))
 
     packaging {
         resources {
