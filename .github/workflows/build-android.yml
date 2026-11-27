@@ -90,6 +90,30 @@ jobs:
           name: ABCell-Pro-Demo-Android
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
+      - name: Preparar reporte del error
+        if: failure()
+        run: |
+          {
+            echo "## Error del build (run ${{ github.run_id }})"
+            echo
+            tail -n 80 /tmp/build.log
+          } > /tmp/error-report.md
+          cat /tmp/error-report.md
+
+      - name: Publicar reporte del error
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('/tmp/error-report.md', 'utf8');
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Build falló — run ${context.runId}`,
+              body
+            });
+
       - name: Subir log del build (si falló)
         if: failure()
         uses: actions/upload-artifact@v4
