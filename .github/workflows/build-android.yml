@@ -24,9 +24,15 @@ jobs:
       - name: Compilar APK debug
         run: |
           cd android
-          # El runner de ubuntu-latest incluye Gradle; Chaquopy usa el
-          # Python 3.11 de setup-python para empacar el runtime.
-          gradle assembleDebug --no-daemon
+          # Genera el wrapper de Gradle (con el Gradle preinstalado en el
+          # runner) para usar la versión 8.9 que indica el proyecto.
+          gradle wrapper --no-daemon
+          # Chaquopy usa el Python 3.11 del runner para empacar el runtime.
+          ./gradlew assembleDebug --no-daemon --stacktrace \
+            -PchaquoBuildPython="$(command -v python3.11 || command -v python)"
+
+      - name: Verificar APK
+        run: ls -la android/app/build/outputs/apk/debug/
 
       - name: Subir APK
         if: success()
