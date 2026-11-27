@@ -37,7 +37,7 @@ fun UtilsScreen(navController: NavController) {
             title = { Text("Más") },
             navigationIcon = {
                 androidx.compose.material3.IconButton(onClick = { navController.popBackStack() }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
+                    Text("←", style = MaterialTheme.typography.titleLarge)
                 }
             },
         )

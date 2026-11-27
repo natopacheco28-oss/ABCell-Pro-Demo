@@ -111,7 +111,7 @@ fun LocationsScreen() {
         LocationDialog(
             ubicacion = editing,
             onDismiss = { editing = null },
-            onSave = { (nombre, tipo, desc) ->
+            onSave = { nombre, tipo, desc ->
                 scope.launch {
                     if (editing?.optInt("id", 0) == 0) {
                         AbcellCore.call("ubicacion_guardar", nombre, tipo, desc)

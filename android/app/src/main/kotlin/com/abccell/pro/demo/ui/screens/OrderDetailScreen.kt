@@ -71,7 +71,7 @@ fun OrderDetailScreen(folio: Int, navController: NavController) {
 
     val recargar = suspend {
         val o = AbcellCore.callObject("order_get", folio)
-        orden = o.takeIf { !o.isNull }
+        orden = o.takeIf { it.length() > 0 }
         pagos = AbcellCore.callArray("pagos_historial", folio).toList().map { it as JSONObject }
     }
 
@@ -366,7 +366,7 @@ private suspend fun sendWa(context: android.content.Context, folio: Int, tipo: S
     } else {
         // Fallback: compartir el texto por la selección del sistema.
         context.startActivity(Intent.createChooser(
-            Intent.createActionSend().apply {
+            Intent(Intent.ACTION_SEND).apply {
                 putExtra(Intent.EXTRA_TEXT, wa.optString("mensaje"))
             }, "Compartir mensaje"
         ))

@@ -70,7 +70,7 @@ fun ReportsScreen() {
                             modifier = Modifier.padding(top = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            items(porCategoria.keys().toList()) { cat ->
+                            items(porCategoria.keys().asSequence().toList()) { cat ->
                                 val info = porCategoria.optJSONObject(cat)
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),

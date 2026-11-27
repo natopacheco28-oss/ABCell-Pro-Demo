@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -18,7 +19,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -185,7 +185,7 @@ fun SelectionField(
             title = { Text(label) },
             text = {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    options.forEach { opt ->
+                    items(options) { opt ->
                         ListItem(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -194,7 +194,6 @@ fun SelectionField(
                                     expanded = false
                                 }
                                 .padding(horizontal = 8.dp, vertical = 6.dp),
-                            colors = ListItemDefaults.ListItemColors(),
                             headlineContent = { Text(opt) },
                         )
                     }

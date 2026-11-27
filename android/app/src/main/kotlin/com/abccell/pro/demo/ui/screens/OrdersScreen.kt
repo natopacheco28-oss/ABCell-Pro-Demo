@@ -87,7 +87,7 @@ fun OrdersScreen(navController: NavController) {
                 }
             }
 
-            if (ordenes.isEmpty()) {
+            if (ordenes.length() == 0) {
                 EmptyState("No hay órdenes que cumplan la búsqueda.")
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {

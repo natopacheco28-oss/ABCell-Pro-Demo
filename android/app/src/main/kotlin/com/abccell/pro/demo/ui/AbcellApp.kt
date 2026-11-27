@@ -108,7 +108,12 @@ fun AbcellApp(innerPadding: PaddingValues) {
             )
         },
     ) { contentPadding ->
-        Column(modifier = Modifier.fillMaxSize().padding(innerPadding + contentPadding)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(contentPadding),
+        ) {
             TrialBanner()
             Box(modifier = Modifier.weight(1f)) {
                 NavHost(

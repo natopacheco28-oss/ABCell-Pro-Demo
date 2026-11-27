@@ -38,8 +38,11 @@ private sealed interface Phase {
 fun AbcellRoot() {
     var phase by remember { mutableStateOf<Phase>(Phase.Loading) }
 
+    // LocalContext es @Composable: se lee en el contexto composable, no
+    // dentro del lambda de LaunchedEffect (que es un coroutine, no composable).
+    val context = LocalContext.current
+
     LaunchedEffect(Unit) {
-        val context = LocalContext.current
         phase = try {
             val dataDir = context.filesDir.absolutePath
             val (spTrial, spEnroll) = TrialPrefs.mirror(context)

@@ -75,7 +75,7 @@ fun DashboardScreen(navController: NavController) {
                 Text("Actividad reciente", style = MaterialTheme.typography.titleSmall,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 m.optJSONArray("actividad_reciente")?.let { reciente ->
-                    if (reciente.isEmpty()) {
+                    if (reciente.length() == 0) {
                         Text("Sin órdenes registradas todavía.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,

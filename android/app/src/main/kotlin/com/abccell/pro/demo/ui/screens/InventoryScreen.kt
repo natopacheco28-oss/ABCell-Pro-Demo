@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Plus
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -203,7 +202,7 @@ private fun ProductRow(
                     Text(stock.toString(), style = MaterialTheme.typography.bodyLarge,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     IconButton(onClick = { onAdjust(1) }) {
-                        Icon(Icons.Filled.Plus, contentDescription = "Sumar")
+                        Icon(Icons.Filled.Add, contentDescription = "Sumar")
                     }
                 }
             }
