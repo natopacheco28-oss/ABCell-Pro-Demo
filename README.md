@@ -125,7 +125,23 @@ inviolable**: borrar los datos de la app o hacer factoría reinicia una prueba.
 La **versión completa** para Android es el mismo proyecto sin la puerta de
 la prueba (bandera de build), como en escritorio.
 
-**Compilar el APK**
+**Compilar el APK (vía GitHub Actions — forma recomendada)**
+
+Todo el build corre en GitHub, sin instalar Android Studio: el workflow
+`.github/workflows/build-android.yml` descarga Gradle 8.9, usa JDK 17 y
+Python 3.11 del runner, y compila el APK debug.
+
+1. Hacer `push` al branch `arena/43870d61-abcell-pro-demo` (o disparar
+   manualmente el workflow desde **Actions → Compilar ABCell Pro Demo
+   (Android) → Run workflow**).
+2. Cuando el workflow termina en verde, abrir la pestaña **Actions** del
+   repositorio, entrar en el último run y descargar el artefacto
+   **`ABCell-Pro-Demo-Android`**: es el archivo `app-debug.apk` listo para
+   instalar en un dispositivo.
+3. Si el build falla, el workflow crea automáticamente un Issue con el
+   error (`Build falló — run <número>`) para diagnosticarlo sin tocar logs.
+
+**Compilar el APK localmente** (opcional, si se prefiere Android Studio):
 
 Requisitos: **Android Studio** (o Gradle + SDK Android), **JDK 17** y
 **Python 3.11** local (Chaquopy lo usa para empacar el runtime; el núcleo no
