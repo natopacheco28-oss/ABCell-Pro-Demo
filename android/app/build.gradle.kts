@@ -14,7 +14,9 @@ plugins {
 // raíz del repo) y NO desde rootProject: con configuración paralela de
 // Gradle, un subproyecto no puede acceder al estado del proyecto raíz
 // desde su hilo de configuración ("state lock").
-val repoRoot = project.projectDir.parent.parent
+// En Kotlin, File.parent devuelve String; para seguir subiendo en el
+// sistema de archivos se usa parentFile (File -> File).
+val repoRoot = project.projectDir.parentFile.parentFile
 val pythonAssetsDir = layout.buildDirectory.dir("generated/python-assets/python")
 
 tasks.register<Copy>("copyPythonAssets") {

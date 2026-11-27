@@ -60,9 +60,12 @@ jobs:
         shell: bash
         run: |
           cd android
-          export PATH="/opt/gradle-8.9/bin:$PATH"
 
-          gradle wrapper --no-daemon 2>&1 | tee /tmp/build.log
+          # Gradle 8.9 por ruta absoluta (el runner puede tener otra versión
+          # preinstalada; AGP 8.5.2 no soporta Gradle 9).
+          /opt/gradle-8.9/bin/gradle wrapper --no-daemon --gradle-version 8.9 2>&1 | tee /tmp/build.log
+          echo "--- wrapper properties ---" | tee -a /tmp/build.log
+          grep distributionUrl gradle/wrapper/gradle-wrapper.properties | tee -a /tmp/build.log
 
           set +e
           ./gradlew assembleDebug --no-daemon --stacktrace \
