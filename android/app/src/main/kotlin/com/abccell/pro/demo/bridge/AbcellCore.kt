@@ -15,7 +15,7 @@ import org.json.JSONObject
  */
 object AbcellCore {
 
-    private val module: PyObject by lazy { Python.use("abcell_core") }
+    private val module: PyObject by lazy { Python.getInstance().getModule("abcell_core") }
 
     fun init(
         dataDir: String,

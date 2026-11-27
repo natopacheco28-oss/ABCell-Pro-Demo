@@ -62,9 +62,7 @@ fun OrdersScreen(navController: NavController) {
         },
     ) { contentPadding ->
         Column(
-            modifier = contentPadding.modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             ScreenTitle("Órdenes")

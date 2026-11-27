@@ -66,8 +66,7 @@ fun NewOrderScreen(onDone: () -> Unit) {
             .map { it.toString() }
         servicios = AbcellCore.callArray("catalogo_listar", true).toList().map { row ->
             val o = row as JSONObject
-            "${o.optString("nombre")} (${AppData.money(o.opt("precio"))})" to
-                o.optString("nombre")
+            "${o.optString("nombre")} (${AppData.money(o.opt("precio"))})" to o.optString("nombre")
         }
         ubicaciones = AbcellCore.callArray("ubicaciones_listar", true).toList()
             .map { it.toString() }

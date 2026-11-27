@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,9 +38,9 @@ private sealed interface Phase {
 fun AbcellRoot() {
     var phase by remember { mutableStateOf<Phase>(Phase.Loading) }
 
-    kotlinx.coroutines.LaunchedEffect(Unit) {
+    LaunchedEffect(Unit) {
+        val context = LocalContext.current
         phase = try {
-            val context = LocalContext.current
             val dataDir = context.filesDir.absolutePath
             val (spTrial, spEnroll) = TrialPrefs.mirror(context)
             val status = AbcellCore.init(
@@ -67,8 +68,9 @@ fun AbcellRoot() {
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
         when (val current = phase) {
             is Phase.Loading -> Column(
-                modifier = innerPadding.modifier
+                modifier = Modifier
                     .fillMaxSize()
+                    .padding(innerPadding)
                     .padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
@@ -91,8 +93,9 @@ fun AbcellRoot() {
 @Composable
 private fun BlockedScreen(message: String, innerPadding: PaddingValues) {
     Column(
-        modifier = innerPadding.modifier
+        modifier = Modifier
             .fillMaxSize()
+            .padding(innerPadding)
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -115,8 +118,9 @@ private fun BlockedScreen(message: String, innerPadding: PaddingValues) {
 @Composable
 private fun ErrorScreen(message: String, innerPadding: PaddingValues) {
     Column(
-        modifier = innerPadding.modifier
+        modifier = Modifier
             .fillMaxSize()
+            .padding(innerPadding)
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

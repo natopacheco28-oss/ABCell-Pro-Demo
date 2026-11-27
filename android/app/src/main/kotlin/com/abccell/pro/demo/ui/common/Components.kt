@@ -1,6 +1,5 @@
 package com.abccell.pro.demo.ui.common
 
-import androidx.compose.foundation.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,9 +30,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.json.JSONObject
+import java.util.Locale
 
 /** Estado compartido de la app (configuración y estado de la prueba). */
 object AppData {
@@ -47,7 +48,7 @@ object AppData {
 
     fun money(value: Any?): String {
         val amount = (value as? Number)?.toDouble() ?: 0.0
-        return "${simboloMoneda()}${amount:,.2f}"
+        return "${simboloMoneda()}${String.format(Locale.US, "%,.2f", amount)}"
     }
 }
 
@@ -133,16 +134,12 @@ fun RowEqual(content: @Composable RowScope.() -> Unit) {
 fun EstatusChip(estatus: String) {
     val (bg, onBg) = when (estatus) {
         "Recibido" -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-        "En diagnóstico", "En reparación" -> MaterialTheme.colorScheme.secondaryContainer
-             to MaterialTheme.colorScheme.onSecondaryContainer
-        "Listo para entregar" -> MaterialTheme.colorScheme.tertiaryContainer
-             to MaterialTheme.colorScheme.onTertiaryContainer
-        "Entregado" -> MaterialTheme.colorScheme.surfaceVariant
-             to MaterialTheme.colorScheme.onSurfaceVariant
-        "Cancelado" -> MaterialTheme.colorScheme.errorContainer
-             to MaterialTheme.colorScheme.onErrorContainer
-        else -> MaterialTheme.colorScheme.surfaceVariant
-             to MaterialTheme.colorScheme.onSurfaceVariant
+        "En diagnóstico" -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        "En reparación" -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        "Listo para entregar" -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+        "Entregado" -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
+        "Cancelado" -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+        else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
     Box(
         modifier = Modifier

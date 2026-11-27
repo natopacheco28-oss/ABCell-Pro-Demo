@@ -61,7 +61,7 @@ fun LocationsScreen() {
         },
     ) { contentPadding ->
         Column(
-            modifier = contentPadding.modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(contentPadding).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             ScreenTitle("Ubicaciones")

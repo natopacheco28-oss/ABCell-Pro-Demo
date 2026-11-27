@@ -79,13 +79,13 @@ fun AbcellApp(innerPadding: PaddingValues) {
 
     // Cargar configuración del taller (para símbolo de moneda y header).
     LaunchedEffect(Unit) {
-        if (AppData.config.isEmpty()) {
+        if (AppData.config.length() == 0) {
             AppData.config = AbcellCore.callObject("config_get")
         }
     }
 
     Scaffold(
-        modifier = innerPadding.modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         bottomBar = {
             BottomNav(
                 items = listOf(
@@ -108,7 +108,7 @@ fun AbcellApp(innerPadding: PaddingValues) {
             )
         },
     ) { contentPadding ->
-        Column(modifier = contentPadding.modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().padding(innerPadding + contentPadding)) {
             TrialBanner()
             Box(modifier = Modifier.weight(1f)) {
                 NavHost(

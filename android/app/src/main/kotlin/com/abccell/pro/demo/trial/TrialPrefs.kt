@@ -30,8 +30,8 @@ object TrialPrefs {
 
     fun mirror(context: Context): Pair<String, String> {
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        return sp.getString(KEY_TRIAL, "") ?: "" to
-            sp.getString(KEY_ENROLL, "") ?: ""
+        return (sp.getString(KEY_TRIAL, "") ?: "") to
+            (sp.getString(KEY_ENROLL, "") ?: "")
     }
 
     fun saveMirror(context: Context, trialJson: String, enrollJson: String) {
