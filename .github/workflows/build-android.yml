@@ -70,7 +70,7 @@ jobs:
           grep distributionUrl gradle/wrapper/gradle-wrapper.properties | tee -a /tmp/build.log
 
           set +e
-          ./gradlew assembleDebug --no-daemon --stacktrace \
+          ./gradlew assembleDebug --no-daemon --no-parallel --stacktrace \
             -PchaquoBuildPython="$(command -v python3.11 || command -v python)" 2>&1 | tee -a /tmp/build.log
           status=${PIPESTATUS[0]}
           set -e
