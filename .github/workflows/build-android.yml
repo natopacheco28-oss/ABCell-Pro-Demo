@@ -24,26 +24,31 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Compilar APK debug
+      - name: Generar wrapper Gradle 8.9
+        uses: gradle/actions/wrapper@v1
+        with:
+          gradle-version: 8.9
+
+      - name: Mover el wrapper al proyecto Android
         run: |
-          set -o pipefail
+          mkdir -p android/gradle/wrapper
+          cp gradlew gradlew.bat android/
+          chmod +x android/gradlew
+          cp -r gradle/wrapper android/gradle/
+
+      - name: Compilar APK debug
+        shell: bash
+        run: |
           cd android
-
-          # Gradle 8.9 propio (la imagen del runner ya no garantiza gradle).
-          curl -fsSL https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle.zip
-          unzip -q /tmp/gradle.zip -d /opt
-          export PATH="/opt/gradle-8.9/bin:$PATH"
-
-          # Genera el wrapper del proyecto y compila el APK debug.
-          gradle wrapper --no-daemon
+          set -o pipefail
           ./gradlew assembleDebug --no-daemon --stacktrace \
             -PchaquoBuildPython="$(command -v python3.11 || command -v python)" 2>&1 | tee /tmp/build.log
-
-          # El tail del log queda visible en el resumen del paso.
+          status=${PIPESTATUS[0]}
           {
             echo "## Resultado del build"
             tail -n 80 /tmp/build.log
           } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
 
       - name: Verificar APK
         run: ls -la android/app/build/outputs/apk/debug/
