@@ -1,6 +1,9 @@
 name: Compilar ABCell Pro Demo (Android)
 
 on:
+  push:
+    branches:
+      - arena/43870d61-abcell-pro-demo
   workflow_dispatch:
 
 permissions:
